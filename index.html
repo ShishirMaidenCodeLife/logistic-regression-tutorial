@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logistic Regression: Tutorial</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--fg:#111418;--mut:#4b5563;--card:#f5f6f8;--bd:#cfd4dc;--ac:#4338ca;--tl:#4338ca;--bl:#6b63e0;--gr:#1b7f45;--rd:#c52a3a;--on:#fff;--am:#b45309;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121418;--fg:#ecedf0;--mut:#a2a8b3;--card:#1b1e24;--bd:#2d323b;--ac:#a9a4ff;--tl:#a9a4ff;--bl:#8f8af0;--gr:#5fd38d;--rd:#ff7a85;--on:#14131f;--am:#f5b34a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:1.375rem/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;margin:0}
+section{display:none;height:calc(100% - 3.625rem);padding:1.25rem 5vw 2.25rem;overflow-y:auto}section.on{display:flex;flex-direction:column}section.on>:first-child{margin-top:auto}section.on>:last-child{margin-bottom:auto}
+section>*{animation:up .5s both}@keyframes up{from{opacity:0;transform:translateY(0.875rem)}to{opacity:1;transform:none}}
+h2{font-size:2.75rem;font-weight:700;letter-spacing:-.015em;line-height:1.15;margin-bottom:.375rem}h3{font-size:1.5625rem;margin-bottom:.375rem}
+.tag{color:var(--ac);font-family:"Bricolage Grotesque",sans-serif;font-weight:600;font-size:1.3125rem;margin-bottom:.375rem}.hero .tag{font-size:1.75rem;margin-bottom:.625rem}
+.sub{color:var(--mut);margin:2px 0 1.125rem;font-size:1.5625rem}.hint{font-size:1.1875rem;color:var(--mut);margin-top:.625rem}
+.grid{display:grid;gap:.875rem;grid-template-columns:repeat(auto-fit,minmax(14.375rem,1fr))}
+.two{display:grid;gap:1.375rem;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));align-items:start}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:.625rem;padding:.875rem 1.125rem}
+.q{border-left:.25rem solid var(--ac);background:var(--card);padding:.625rem 1rem;border-radius:0 .5rem .5rem 0;margin:.625rem 0}
+.yes{color:var(--gr)}.no{color:var(--rd)}b.hl{color:var(--tl)}
+ul{margin:.375rem 0;padding-left:1.25rem}li{margin:.1875rem 0}
+nav{position:fixed;left:0;right:0;bottom:0;padding:.5625rem 5vw calc(.5625rem + env(safe-area-inset-bottom,0px));display:flex;gap:.75rem;align-items:center;background:var(--bg);border-top:1px solid var(--bd)}
+nav button{background:var(--ac);color:var(--on);border:0;border-radius:.625rem;padding:.5rem 1.125rem;font:700 .9375rem "Atkinson Hyperlegible",sans-serif;cursor:pointer}
+#bar{flex:1;height:.375rem;background:var(--bd);border-radius:.1875rem;overflow:hidden}#bar i{display:block;height:100%;background:var(--ac);transition:width .3s}#cnt{font-size:1rem;color:var(--mut);min-width:3.75rem;text-align:right}
+.rv{opacity:0;transform:translateY(.5rem);transition:.45s}.rv.show{opacity:1;transform:none}
+.pop{animation:up .6s var(--d,0s) both!important}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--bd);padding:.5625rem .75rem;text-align:left}th{background:var(--card);font-family:"Bricolage Grotesque",sans-serif;font-size:1.1875rem}td{font-size:1.25rem}
+.ctr td,.ctr th{text-align:center}
+.hero{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(18.75rem,1fr));align-items:center;min-height:100%}
+.hero h1{font-size:5rem;font-weight:800;line-height:1.05;letter-spacing:-.025em;margin:.5rem 0 .875rem}
+.step{display:inline-flex;align-items:center;gap:.6rem;background:var(--card);border:1px solid var(--bd);border-radius:2rem;padding:.4rem 1.2rem .4rem .45rem;font-size:1.35rem;font-weight:700}.step i{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--ac);color:var(--on);font-style:normal;font-size:1.05rem}.agenda{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.4rem}.tag .n{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--ac);color:var(--on);font-style:normal;font-size:.8em;margin-right:.6em}
+svg text{font-family:inherit}svg text:not([fill]){fill:var(--fg)}
+#th,#fs{background:var(--card);color:var(--fg);border:1px solid var(--bd);font-size:1.0625rem;padding:.375rem .75rem}
+.btn{background:var(--ac);color:var(--on);border:0;border-radius:.625rem;padding:.45rem 1rem;font:700 1rem "Atkinson Hyperlegible",sans-serif;cursor:pointer;margin:.3rem .4rem 0 0}
+.btn.off{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.fm{font-weight:700;font-size:1.3rem;margin:.4rem 0 .5rem}
+.dl{stroke-dasharray:1200;animation:dr 1.6s .3s both}@keyframes dr{from{stroke-dashoffset:1200}}
+.sm2{font-size:1.05rem;color:var(--mut);margin:.25rem 0}
+.big{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:2.4rem;line-height:1.1}
+.stu{display:flex;gap:.4rem;flex-wrap:wrap}.stu div{flex:1 1 5rem;max-width:7.5rem;text-align:center;border-radius:.6rem;border:3px solid var(--bd);padding:.25rem .1rem;background:var(--card);font-size:.9rem;line-height:1.3;transition:.3s}.stu div b{font-size:1.2rem}.stu i{font-style:normal;font-weight:700}
+.stu .tp{border-color:var(--gr);background:color-mix(in srgb,var(--gr) 18%,var(--card))}.stu .tn{border-color:var(--bl);background:color-mix(in srgb,var(--bl) 18%,var(--card))}.stu .fp,.stu .fn{border-color:var(--rd);border-style:dashed;background:color-mix(in srgb,var(--rd) 14%,var(--card))}
+.mx td.lo{opacity:.25}.mx td.hi{outline:3px solid var(--ac);outline-offset:-3px}
+.stu.sm div{flex:1 1 3.6rem;max-width:5.2rem;font-size:.8rem;padding:.2rem 0}.stu.sm div b{font-size:1rem}
+.cm{display:grid;grid-template-columns:8.5rem 1fr 1fr;gap:.5rem}.cm .h{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:1.15rem;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut)}
+.cm .c{border:3px solid var(--bd);border-radius:.7rem;padding:.45rem .9rem;font-size:1.1rem;line-height:1.35}.cm .c .big{font-size:1.8rem}
+.cm .tp{border-color:var(--gr);background:color-mix(in srgb,var(--gr) 18%,var(--card))}.cm .tn{border-color:var(--bl);background:color-mix(in srgb,var(--bl) 18%,var(--card))}.cm .fp,.cm .fn{border-color:var(--rd);border-style:dashed;background:color-mix(in srgb,var(--rd) 14%,var(--card))}
+.mx td{text-align:center;font-size:1.2rem;padding:.5rem}.mx .tp{background:color-mix(in srgb,var(--gr) 22%,var(--card))}.mx .tn{background:color-mix(in srgb,var(--bl) 22%,var(--card))}.mx .fp,.mx .fn{background:color-mix(in srgb,var(--rd) 18%,var(--card))}
+.tm{padding:.1rem .5rem;border-radius:.5rem;transition:.5s;display:inline-block}.tm.on{background:color-mix(in srgb,var(--ac) 22%,transparent);outline:3px solid var(--ac)}.tm.off{opacity:.22}.wl{animation:up .5s var(--d,0s) both}.cc{cursor:pointer;margin-bottom:.5rem;border-radius:.6rem;padding:.5rem .9rem;background:var(--card);border:3px solid var(--bd);transition:.3s}.cc.on{border-color:var(--ac)}
+.stp{margin-bottom:.55rem;padding:.6rem 1rem}.stp:not(.on).show{opacity:.5}.stp.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--card))}.pl{animation:pl 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pl{50%{transform:scale(1.45)}}
+</style></head><body>
+
+<!-- 1 title -->
+<section><div class="hero">
+<div><div class="tag">Week 5 · Tutorial</div><h1>Logistic Regression</h1>
+<p class="sub" style="font-size:1.5rem;line-height:1.4"><b class="hl">Logistic regression</b> is a supervised learning method for <b>classification</b>. It turns a weighted sum of the inputs into a <b>probability</b> between 0 and 1, then uses a threshold to choose a class.</p>
+<div class="agenda"><span class="step"><i>1</i>Problem</span><span class="step"><i>2</i>Idea</span><span class="step"><i>3</i>Sigmoid</span><span class="step"><i>4</i>Predict</span><span class="step"><i>5</i>Loss</span><span class="step"><i>6</i>Metrics</span></div></div>
+<svg id="hs" viewBox="0 0 400 400" style="width:100%;max-width:30rem;justify-self:center"></svg></div></section>
+
+<!-- 2 why not linear -->
+<section id="sa" data-k="a"><div class="tag"><i class="n">1</i>The problem</div><h2>Why not just draw a straight line?</h2>
+<p class="sub" style="margin-bottom:.4rem">Does a customer buy insurance (1 = yes, 0 = no) at a given age? Predict <b class="hl">Yes when the line is ≥ 0.5</b>. Press → to step.</p>
+<div class="two" style="grid-template-columns:1.8fr 1fr"><div><div id="c2"></div><div id="cap" class="card" style="min-height:4.4rem;font-size:1.15rem;line-height:1.4;transition:opacity .3s"></div></div>
+<div><div class="card rv stp"><b>① Fit a line</b><div class="sm2">Cut at 0.5: younger → No, older → Yes.</div></div>
+<div class="card rv stp"><b>② A new customer arrives</b><div class="sm2">Age 84, bought. Looks harmless.</div></div>
+<div class="card rv stp"><b>③ The line tilts</b><div class="sm2">The 0.5 cut slides to the right.</div></div>
+<div class="card rv stp"><b>④ Buyers flip to “No”</b><div class="sm2">Right before, wrong now.</div></div>
+<div class="card rv stp"><b>⑤ Use an S-curve</b><div class="sm2">Flat near 0 and 1: one far point cannot drag it.</div></div></div></div></section>
+
+<!-- 3 classification vs regression + idea -->
+<section><div class="tag"><i class="n">2</i>The idea</div><h2>Regression predicts a number. Logistic predicts a probability.</h2>
+<p class="sub">Despite the name, logistic regression is a <b class="hl">classification</b> method.</p>
+<div class="two"><div class="card rv"><h3>Linear regression</h3><div class="sm2">“You will score <b>82 marks</b>.”</div><div class="fm">ŷ = m·x + c</div>Output: any real number. Loss: squared error.</div>
+<div class="card rv"><h3>Logistic regression</h3><div class="sm2">“<b>90% chance</b> you pass, so: Pass.”</div><div class="fm">z = m·x + c<br>P(pass) = σ(z) = 1 ÷ (1 + e<sup>−z</sup>)</div>Output: a probability from 0 to 1. Loss: log loss.</div></div>
+<div class="q rv">Two classes (pass/fail, spam/not spam) = <b class="hl">binary</b> classification. 3+ unordered classes = multinomial. 3+ ordered classes (low/medium/high) = ordinal.</div></section>
+
+<!-- 4 sigmoid -->
+<section data-k="b"><div class="tag"><i class="n">3</i>The sigmoid</div><h2>σ(z) = 1 ÷ (1 + e<sup style="font-size:.6em">−z</sup>)</h2>
+<p class="sub" style="margin-bottom:.4rem;font-size:1.3rem">The sigmoid takes <b class="hl">any</b> score z and returns a number between 0 and 1. Here <b class="hl">e ≈ 2.718</b>. Drag z to see it.</p>
+<div class="two" style="grid-template-columns:1.4fr 1fr"><div id="c3"></div>
+<div><div class="card" style="font-size:1.1rem;line-height:1.4"><h3 style="font-size:1.3rem">How is it always between 0 and 1?</h3>e<sup>−z</sup> is always positive, so 1 + e<sup>−z</sup> is always <b>bigger than 1</b>. And 1 ÷ (anything bigger than 1) lands between 0 and 1.</div>
+<div class="card" style="margin-top:.5rem;font-size:1.05rem;line-height:1.4"><ul style="margin:0"><li>z very negative → e<sup>−z</sup> huge → 1 ÷ huge ≈ <b class="no">0</b></li><li>z = 0 → e⁰ = 1 → 1 ÷ 2 = <b class="hl">0.5</b></li><li>z very positive → e<sup>−z</sup> tiny → 1 ÷ (1 + tiny) ≈ <b class="yes">1</b></li></ul></div>
+<div class="card" style="margin-top:.5rem" onclick="event.stopPropagation()">Score z: <b id="zv"></b><input type="range" id="zs" min="-6" max="6" step="0.1" value="1"><div id="zr" style="font-size:1.1rem;font-weight:700;margin-top:.4rem;line-height:1.6"></div></div></div></div>
+<div class="q rv" style="font-size:1.15rem"><b>Why is it still called “regression”?</b> Because z = m₁x₁ + … + c is exactly the linear regression equation. Logistic regression = that z passed through the sigmoid.</div></section>
+
+<!-- 5 predict -->
+<section data-k="c"><div class="tag"><i class="n">4</i>Predicting</div><h2>Score, probability, decision</h2>
+<p class="sub" style="margin-bottom:.4rem">Example model after training: <b class="hl">z = 1.5 × hours − 6</b>. Move the hours.</p>
+<div class="two" style="grid-template-columns:1.5fr 1fr"><div id="c4"></div>
+<div onclick="event.stopPropagation()"><div class="card">Hours studied: <b id="hv"></b><input type="range" id="hs2" min="0" max="8" step="0.1" value="5"></div>
+<div class="card" style="margin-top:.8rem;line-height:1.9"><b class="hl">1. Score</b> <span id="s1"></span><br><b class="hl">2. Probability</b> <span id="s2"></span><br><b class="hl">3. Decision</b> <span id="s3"></span></div>
+<p class="hint">Threshold 0.5 ⇔ z = 0 ⇔ hours = 4. Past 4 hours the model says Pass.</p></div></div></section>
+
+<!-- 6b big picture -->
+<section><div class="tag"><i class="n">5</i>Learning</div><h2>First, the big picture</h2>
+<p class="sub" style="font-size:1.35rem;margin-bottom:.6rem">Logistic regression is five steps. You already know 1 to 3. Now we study step 4: how the model <b class="hl">learns</b> its weights.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))"><div class="card" style="opacity:.6"><h3>1 · Weigh</h3><div class="sm2">z = m₁x₁ + … + c</div><div class="sm2">✔ seen</div></div><div class="card" style="opacity:.6"><h3>2 · Squash</h3><div class="sm2">p = 1 ÷ (1 + e<sup>−z</sup>)</div><div class="sm2">✔ seen</div></div><div class="card" style="opacity:.6"><h3>3 · Cut</h3><div class="sm2">p ≥ 0.5 → Pass</div><div class="sm2">✔ seen</div></div><div class="card" style="border:3px solid var(--ac)"><h3>4 · Learn</h3><div class="sm2">minimise log loss</div><div class="sm2"><b class="hl">← this part</b></div></div><div class="card" style="opacity:.6"><h3>5 · Judge</h3><div class="sm2">confusion matrix and scores</div><div class="sm2">later</div></div></div>
+<div class="two" style="margin-top:1rem"><div class="card rv"><h3>What is “loss”?</h3>A penalty score for one prediction. Near 0 when the model is right and sure. Big when it is sure and wrong.</div><div class="card rv"><h3>What is “learning”?</h3>Try some weights, measure the loss, nudge the weights to shrink it, repeat until the loss stops falling.</div></div>
+<div class="q rv">Next: exactly how the loss is calculated, with real numbers.</div></section>
+
+<!-- 6c how the curve learns -->
+<section id="sl" data-k="l"><div class="tag"><i class="n">5</i>Learning</div><h2>How does the curve learn from 0s and 1s?</h2>
+<p class="sub" style="margin-bottom:.4rem;font-size:1.3rem">Training data has only labels: <b class="no">0 = Fail</b>, <b class="yes">1 = Pass</b>. No probabilities. Press → to step.</p>
+<div class="two" style="grid-template-columns:1.8fr 1fr"><div id="cl"></div>
+<div><div class="card rv stp"><b>① Guess a curve</b><div class="sm2">Start anywhere. Each gap is a miss: how far the curve is from the 0 or 1.</div></div>
+<div class="card rv stp"><b>② Nudge it</b><div class="sm2">Small steps shift and tilt the curve. Gaps and loss shrink.</div></div>
+<div class="card rv stp"><b>③ It settles</b><div class="sm2">≈ 0.5 where 0s and 1s overlap. The formula now works for any new student.</div></div>
+<div class="card" id="lm" style="opacity:0;transition:opacity .6s;padding:.5rem 1rem">Loss <span style="font-size:.85rem;color:var(--mut)">(average penalty, next slide)</span> <b id="lev" class="no"></b><div style="height:.7rem;background:var(--bd);border-radius:.35rem;overflow:hidden;margin-top:.3rem"><i id="leb" style="display:block;height:100%;width:100%;background:var(--am)"></i></div></div></div></div>
+</section>
+
+<!-- 7 loss -->
+<section data-k="e"><div class="tag"><i class="n">5</i>Learning</div><h2>Log loss: punish confident mistakes</h2>
+<p class="sub" style="margin-bottom:.5rem;font-size:1.3rem"><b class="hl">y</b> = actual label (Pass = 1, Fail = 0). <b class="hl">p</b> = the model’s P(pass). Training changes the weights to make the loss small.</p>
+<div class="card" style="text-align:center"><div style="font:800 2.1rem/1.3 'Bricolage Grotesque',sans-serif">Loss = −[ <span id="t1" class="tm">y · ln(p)</span> + <span id="t2" class="tm">(1 − y) · ln(1 − p)</span> ]</div><div class="sm2">Pick a case on the right, then click anywhere to reveal each step.</div></div>
+<div class="two" style="grid-template-columns:1.25fr 1fr;margin-top:.6rem"><div id="wk" style="min-height:11rem"></div><div id="cs" onclick="event.stopPropagation()"></div></div>
+<div class="q rv">Right and confident: loss near 0. Wrong and confident: the loss explodes. Training repeats predict → loss → nudge the weights (gradient descent) until the loss stops falling.</div></section>
+
+<!-- 8a confusion matrix -->
+<section data-k="g"><div class="tag"><i class="n">6</i>Evaluation</div><h2>The confusion matrix</h2>
+<p class="sub" style="font-size:1.3rem;margin-bottom:.5rem">Ask two questions about every student: <b class="hl">what did the model say?</b> and <b class="hl">what really happened?</b> Here are 10 students at threshold 0.5, coloured by the box they fall into.</p>
+<div id="gs" class="stu sm"></div>
+<div class="cm" style="margin-top:.7rem"><div class="h" style="grid-area:1/2">Model said Pass</div><div class="h" style="grid-area:1/3">Model said Fail</div><div class="h" style="grid-area:2/1">Really passed</div><div class="h" style="grid-area:3/1">Really failed</div>
+<div class="c tp rv" style="grid-area:2/2"><span class="big">TP <span id="gtp"></span></span><div>Said Pass, and the student <b>really passed</b>.</div><div class="sm2">True Positive: a correct Pass call</div></div>
+<div class="c tn rv" style="grid-area:3/3"><span class="big">TN <span id="gtn"></span></span><div>Said Fail, and the student <b>really failed</b>.</div><div class="sm2">True Negative: a correct Fail call</div></div>
+<div class="c fp rv" style="grid-area:3/2"><span class="big">FP <span id="gfp"></span></span><div>Said Pass, but the student <b>really failed</b>.</div><div class="sm2">False Positive: a false alarm</div></div>
+<div class="c fn rv" style="grid-area:2/3"><span class="big">FN <span id="gfn"></span></span><div>Said Fail, but the student <b>really passed</b>.</div><div class="sm2">False Negative: a missed pass</div></div></div>
+<div class="q rv">Read each name backwards. <b>Positive / Negative</b> = what the model said (Pass / Fail). <b>True / False</b> = whether the model was right. The four counts add up to 10.</div></section>
+
+<!-- 8b scores -->
+<section data-k="h"><div class="tag"><i class="n">6</i>Evaluation</div><h2>Four scores from the four boxes</h2>
+<p class="sub" style="font-size:1.3rem;margin-bottom:.5rem">Same 10 students, threshold 0.5. Each score answers one plain question. Click to reveal; the matrix lights up the boxes it uses.</p>
+<div class="two" style="grid-template-columns:1fr 1.7fr"><div><div id="hx"></div><div id="hc" class="sm2" style="margin-top:.4rem;min-height:2.6rem"></div></div><div id="hm" class="grid" style="grid-template-columns:1fr 1fr"></div></div>
+<div class="q rv"><b>Why not just use accuracy?</b> If 95 of 100 students pass, a model that always says Pass is 95% accurate, yet it never finds a single failing student. Precision and recall expose that.</div></section>
+
+<!-- 8 metrics -->
+<section data-k="f"><div class="tag"><i class="n">6</i>Evaluation</div><h2>Threshold changes the mistakes</h2>
+<p class="sub" style="margin-bottom:.4rem;font-size:1.35rem">Now put it together: the model says <b class="hl">Pass when P ≥ threshold</b>. Drag the threshold and watch the four boxes and the four scores change.</p>
+<div id="st" class="stu"></div>
+<div onclick="event.stopPropagation()" style="margin:.6rem 0 .2rem">Threshold: <b id="tv"></b><input type="range" id="ts" min="0.05" max="0.95" step="0.05" value="0.5"></div>
+<div class="two" style="grid-template-columns:1fr 1.5fr"><div id="mx"></div><div id="mt" class="grid" style="grid-template-columns:1fr 1fr"></div></div>
+<div class="q rv">Lower the threshold: more Pass calls, so you <b>find more real passes</b> (recall ↑) but raise more false alarms (precision ↓). Raise it: the opposite. Choose by which mistake costs more.</div></section>
+
+<!-- 9 recap -->
+<section><div class="tag"><i class="n">7</i>Recap</div><h2>Logistic regression in five steps</h2>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))"><div class="card rv"><h3>1 · Weigh</h3><div class="sm2">z = m₁x₁ + … + c</div></div><div class="card rv"><h3>2 · Squash</h3><div class="sm2">p = 1 ÷ (1 + e<sup>−z</sup>)</div></div><div class="card rv"><h3>3 · Cut</h3><div class="sm2">p ≥ 0.5 → class 1</div></div><div class="card rv"><h3>4 · Learn</h3><div class="sm2">minimise log loss (penalise confident mistakes)</div></div><div class="card rv"><h3>5 · Judge</h3><div class="sm2">confusion matrix → accuracy, precision, recall, F1</div></div></div>
+<div class="two" style="margin-top:1rem"><div class="card rv"><h3>👍 Strengths</h3><ul><li>Outputs probabilities.</li><li>Fast, and easy to interpret.</li></ul></div><div class="card rv"><h3>⚠️ Limits</h3><ul><li>Straight boundary only.</li><li>Struggles with heavy class imbalance.</li></ul></div></div>
+<div class="q rv"><b class="hl">Workshop:</b> fit it hands-on, then vary the threshold and read the metrics yourself.</div></section>
+
+<nav><button id="pv2">←</button><div id="bar"><i></i></div><div id="cnt"></div><button id="nx">→</button><button id="fs" title="Full screen (F)" aria-label="Full screen">⛶</button><button id="th" title="Switch light / dark (T)" aria-label="Switch theme">🌙</button></nav>
+<script>
+const S=[...document.querySelectorAll('section')];let cur=0,tm=[];
+const $=id=>document.getElementById(id),sg=z=>1/(1+Math.exp(-z)),f=(v,d=2)=>v.toFixed(d);
+const ax=(l,t,r,b)=>`<line x1="${l}" y1="${b}" x2="${r}" y2="${b}" stroke="var(--fg)" stroke-width="2.5"/><line x1="${l}" y1="${t}" x2="${l}" y2="${b}" stroke="var(--fg)" stroke-width="2.5"/>`;
+const T=(x,y,t,c,s,a)=>`<text x="${x}" y="${y}" fill="${c||'var(--mut)'}" font-size="${s||16}" font-weight="700" text-anchor="${a||'middle'}">${t}</text>`;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rng=a=>()=>(a=(a*16807)%2147483647)/2147483647;
+/* title */
+{let p='';for(let x=-6;x<=6.01;x+=.25)p+=(p?'L':'M')+(30+(x+6)*29.2)+' '+(340-sg(x)*290)+' ';
+$('hs').innerHTML=`<line x1="30" y1="340" x2="380" y2="340" stroke="var(--bd)" stroke-width="3"/><line x1="30" y1="50" x2="30" y2="340" stroke="var(--bd)" stroke-width="3"/><line x1="30" y1="195" x2="380" y2="195" stroke="var(--bd)" stroke-width="2" stroke-dasharray="6 6"/><path id="pp" d="${p}" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round" class="dl"/><g fill="var(--rd)"><circle cx="70" cy="340" r="9"/><circle cx="110" cy="340" r="9"/><circle cx="150" cy="340" r="9"/></g><g fill="var(--gr)"><circle cx="270" cy="50" r="9"/><circle cx="310" cy="50" r="9"/><circle cx="350" cy="50" r="9"/></g><circle r="12" fill="var(--ac)" stroke="var(--bg)" stroke-width="4"><animateMotion dur="4s" repeatCount="indefinite" path="${p}"/></circle>`}
+const DS=[[.95,1],[.9,1],[.85,1],[.7,1],[.62,0],[.55,1],[.45,0],[.35,1],[.2,0],[.1,0]];
+const calc=t=>{let tp=0,fp=0,fn=0,tn=0;const h=DS.map(d=>{const pr=d[0]>=t,re=d[1]==1;let c;if(pr&&re){tp++;c='tp'}else if(pr){fp++;c='fp'}else if(re){fn++;c='fn'}else{tn++;c='tn'}return`<div class="${c}"><b>${f(d[0])}</b><br>Said ${pr?'Pass':'Fail'}<br>Really ${re?'Pass':'Fail'}<br><i>${c.toUpperCase()} ${c[0]=='t'?'✔':'✘'}</i></div>`}).join('');return{h,tp,fp,fn,tn}};
+const dv=(a,b)=>b?a/b:null,pc=v=>v==null?'n/a':Math.round(v*100)+'%',dd=v=>v==null?'n/a':f(v);
+const scores=m=>{const pre=dv(m.tp,m.tp+m.fp),rec=dv(m.tp,m.tp+m.fn),f1=pre!=null&&rec!=null&&pre+rec?2*pre*rec/(pre+rec):null;return[['Accuracy',(m.tp+m.tn)/10,'How often is the model right overall?','(TP + TN) ÷ all students',`(${m.tp} + ${m.tn}) ÷ 10`],['Precision',pre,'When it says Pass, how often is it right?','TP ÷ (TP + FP)',`${m.tp} ÷ (${m.tp} + ${m.fp})`],['Recall',rec,'Of students who really passed, how many did it find?','TP ÷ (TP + FN)',`${m.tp} ÷ (${m.tp} + ${m.fn})`],['F1',f1,'One score balancing precision (P) and recall (R)','2 × P × R ÷ (P + R)',`2 × ${dd(pre)} × ${dd(rec)} ÷ (${dd(pre)} + ${dd(rec)})`]]};
+const cardH=(m,rv)=>`<div class="card${rv?' rv':''}" style="padding:.5rem .9rem"><b>${m[0]}</b> <b class="hl">${pc(m[1])}</b><div class="sm2">${m[2]}</div><div class="sm2"><b>${m[3]}</b></div><div class="sm2">= ${m[4]}</div></div>`;
+const mxH=m=>`<table class="mx"><tr><th></th><th>Model said Pass</th><th>Model said Fail</th></tr><tr><th>Really passed</th><td class="tp"><b>TP ${m.tp}</b><div class="sm2">right: found a pass</div></td><td class="fn"><b>FN ${m.fn}</b><div class="sm2">wrong: missed a pass</div></td></tr><tr><th>Really failed</th><td class="fp"><b>FP ${m.fp}</b><div class="sm2">wrong: false alarm</div></td><td class="tn"><b>TN ${m.tn}</b><div class="sm2">right: found a fail</div></td></tr></table>`;
+const init={
+a(){const Z=[18,19,20,21,22,23,24,25,26,27,28,29,30,52],O=[25,36,38,40,42,44,46,48],X=a=>70+(a-15)*9.2,Y=y=>370-(y+.2)*242.8;
+const fit=P=>{const n=P.length,mx=P.reduce((q,d)=>q+d[0],0)/n,my=P.reduce((q,d)=>q+d[1],0)/n;let a=0,b=0;P.forEach(d=>{a+=(d[0]-mx)*(d[1]-my);b+=(d[0]-mx)**2});const m=a/b,c=my-m*mx;return{m,c,x:(.5-c)/m}};
+const base=Z.map(a=>[a,0]).concat(O.map(a=>[a,1])),all=base.concat([[84,1]]),G=fit(base),F=fit(all),n=all.length,nb=base.length;
+const wr=(cut,P)=>P.filter(d=>(d[0]>=cut?1:0)!==d[1]).length,newly=O.filter(a=>a>=G.x&&a<F.x),ages=newly.join(' and ');
+const CAPS=['Each dot is a customer: <b class="no">blue = No (0)</b>, <b class="yes">green = Yes (1)</b>. Press → to fit a line.',
+`The line crosses 0.5 at <b>age ${f(G.x,0)}</b>: younger → predict No, older → Yes. Red rings = mistakes (${wr(G.x,base)} of ${nb}).`,
+'A new customer arrives: age 84, and they <b>did</b> buy. They are already on the Yes side, so this should change nothing…',
+`…but the line tilts and the cut slides from age <b>${f(G.x,0)}</b> to <b>${f(F.x,0)}</b>. Mistakes: ${wr(G.x,base)} → <b class="no">${wr(F.x,all)}</b> of ${n}.`,
+`Customers aged <b class="no">${ages}</b> bought insurance. Before the new point they were predicted Yes. Now: <b class="no">No ✗</b>.`,
+`The S-curve is flat near 1, so the far-away 84 barely moves the cut, and the customers aged <b class="yes">${ages}</b> stay <b class="yes">Yes ✓</b>.`];
+const tk='style="opacity:0;transition:opacity .6s"';
+let h=`<svg viewBox="0 0 800 440" style="width:100%"><rect id="rN" y="30" height="340" fill="var(--rd)" style="opacity:0;transition:opacity .6s"/><rect id="rY" y="30" height="340" fill="var(--gr)" style="opacity:0;transition:opacity .6s"/>${ax(70,30,770,370)}
+<line id="th" x1="70" x2="770" y1="${Y(.5)}" y2="${Y(.5)}" stroke="var(--am)" stroke-width="2.5" stroke-dasharray="8 6" ${tk}/><text id="thT" x="766" y="${Y(.5)-8}" fill="var(--am)" font-size="15" font-weight="700" text-anchor="end" ${tk}>threshold 0.5</text>
+${T(62,Y(1)+5,'1 Yes',0,15,'end')}${T(62,Y(0)+5,'0 No',0,15,'end')}${[20,30,40,50,60,70,80].map(v=>T(X(v),394,v)).join('')}${T(420,432,'Age')}
+<text id="tn" y="50" fill="var(--rd)" font-size="16" font-weight="700" text-anchor="middle" ${tk}>predict No</text><text id="ty" y="50" fill="var(--gr)" font-size="16" font-weight="700" text-anchor="middle" ${tk}>predict Yes</text>
+<line id="gl" stroke="var(--mut)" stroke-width="3" stroke-dasharray="7 6" ${tk}/><line id="gc" y1="30" y2="370" stroke="var(--mut)" stroke-dasharray="4 5" ${tk}/><text id="gct" y="66" fill="var(--mut)" font-size="14" font-weight="700" text-anchor="end" ${tk}>old cut</text>
+<path id="sc" fill="none" stroke="var(--gr)" stroke-width="6" stroke-linecap="round" style="opacity:0"/>
+<line id="ln" stroke="var(--ac)" stroke-width="5" stroke-linecap="round" style="transition:opacity .6s"/><line id="cv" y1="30" y2="370" stroke="var(--ac)" stroke-width="2.5" stroke-dasharray="5 5" ${tk}/><text id="cvt" y="66" fill="var(--ac)" font-size="15" font-weight="700" ${tk}></text>
+<text id="ov1" fill="var(--rd)" font-size="17" font-weight="700" text-anchor="end" ${tk}>above 1 ?!</text><text id="ov0" x="78" fill="var(--rd)" font-size="17" font-weight="700" ${tk}>below 0 ?!</text>`;
+h+=all.map((d,i)=>`<circle id="r${i}" cx="${X(d[0])}" cy="${Y(d[1])}" r="16" fill="none" stroke="var(--rd)" stroke-width="3.5" style="opacity:0;transition:opacity .5s"/>`).join('');
+h+=all.map((d,i)=>{const nw=i==n-1;return`<circle id="p${i}" cx="${X(d[0])}" cy="${nw?Y(1)-220:Y(d[1])}" r="${nw?12:9}" fill="${d[1]?'var(--gr)':'var(--bl)'}" stroke="${nw?'var(--am)':'var(--bg)'}" stroke-width="${nw?4:3}" style="${nw?'opacity:0;':''}transition:opacity .5s"/>`}).join('');
+h+=`<text id="nw" x="${X(84)}" y="${Y(1)-22}" fill="var(--am)" font-size="16" font-weight="700" text-anchor="middle" ${tk}>new customer</text><text id="fl" y="${Y(1)+46}" fill="var(--rd)" font-size="16" font-weight="700" text-anchor="middle" style="opacity:0;transition:opacity .6s;paint-order:stroke;stroke:var(--bg);stroke-width:5px"></text></svg>`;
+$('c2').innerHTML=h;const E={};['rN','rY','th','thT','tn','ty','gl','gc','gct','sc','ln','cv','cvt','ov1','ov0','nw','fl'].forEach(k=>E[k]=$(k));all.forEach((d,i)=>{E['r'+i]=$('r'+i);E['p'+i]=$('p'+i)});
+let m=G.m,c=G.c,frac=0,lineOn=0,ringOn=0;const at=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+const render=()=>{const cut=(.5-c)/m,xx=X(cut),a2=15+75*frac,y1=m*15+c,y2=m*a2+c;
+at(E.ln,{x1:X(15),y1:Y(y1),x2:X(a2),y2:Y(y2)});at(E.cv,{x1:xx,x2:xx});at(E.cvt,{x:xx+6});E.cvt.textContent='cut: age '+f(cut,0);
+at(E.rN,{x:X(15),width:Math.max(0,xx-X(15))});at(E.rY,{x:xx,width:Math.max(0,X(90)-xx)});at(E.tn,{x:(X(15)+xx)/2});at(E.ty,{x:(xx+X(90))/2});
+at(E.ov1,{x:X(a2)-6,y:Y(y2)-12});E.ov1.style.opacity=lineOn&&frac>.99&&y2>1?1:0;at(E.ov0,{y:Y(y1)-10});E.ov0.style.opacity=lineOn&&y1<0?1:0;
+all.forEach((d,i)=>E['r'+i].style.opacity=ringOn&&(d[0]>=cut?1:0)!==d[1]?1:0)};
+const bo=t=>{const a=7.5625,d=2.75;if(t<1/d)return a*t*t;if(t<2/d)return a*(t-=1.5/d)*t+.75;if(t<2.5/d)return a*(t-=2.25/d)*t+.9375;return a*(t-=2.625/d)*t+.984375};
+let alive=1;const tw=(d,fn,ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2)=>new Promise(r=>{const t0=performance.now(),k=q=>{if(!alive||!E.ln.isConnected){r();return}const t=Math.min(1,(q-t0)/d);fn(ez(t));t<1?requestAnimationFrame(k):r()};requestAnimationFrame(k)});
+const CAP=$('cap'),cap=k=>{CAP.style.opacity=0;setTimeout(()=>{CAP.innerHTML=CAPS[k];CAP.style.opacity=1},200)};CAP.innerHTML=CAPS[0];render();
+const aff=all.map((d,i)=>[d,i]).filter(q=>q[0][1]&&q[0][0]>=G.x&&q[0][0]<F.x).map(q=>q[1]);
+const stage=async k=>{cap(k);
+if(k==1){E.th.style.opacity=E.thT.style.opacity=E.cv.style.opacity=E.cvt.style.opacity=E.tn.style.opacity=E.ty.style.opacity=1;E.rN.style.opacity=E.rY.style.opacity=.09;lineOn=1;ringOn=1;await tw(1400,t=>{frac=t;render()})}
+if(k==2){const e=E['p'+(n-1)];e.style.opacity=1;await tw(1000,t=>e.setAttribute('cy',Y(1)-(1-t)*220),bo);E.nw.style.opacity=1}
+if(k==3){at(E.gl,{x1:X(15),y1:Y(G.m*15+G.c),x2:X(90),y2:Y(G.m*90+G.c)});at(E.gc,{x1:X(G.x),x2:X(G.x)});at(E.gct,{x:X(G.x)-6});E.gl.style.opacity=E.gc.style.opacity=E.gct.style.opacity=1;E.nw.style.opacity=0;
+await tw(2000,t=>{m=lerp(G.m,F.m,t);c=lerp(G.c,F.c,t);render()});m=F.m;c=F.c;render()}
+if(k==4){all.forEach((d,i)=>E['p'+i].style.opacity=aff.includes(i)?1:.25);aff.forEach(i=>E['r'+i].classList.add('pl'));at(E.fl,{x:X(aff.reduce((q,i)=>q+all[i][0],0)/aff.length)});E.fl.textContent='bought insurance, now predicted No ✗';E.fl.style.opacity=1}
+if(k==5){all.forEach((d,i)=>E['p'+i].style.opacity=1);ringOn=0;lineOn=0;render();aff.forEach(i=>{const r=E['r'+i];r.classList.remove('pl');r.setAttribute('stroke','var(--gr)');r.style.opacity=1});[E.fl,E.gl,E.gc,E.gct].forEach(e=>e.style.opacity=0);const cx=X(35.43);at(E.cv,{x1:cx,x2:cx});at(E.cvt,{x:cx+6});E.cvt.textContent='curve cut: age 35';E.cv.style.opacity=E.cvt.style.opacity=E.th.style.opacity=E.thT.style.opacity=1;at(E.rN,{x:X(15),width:cx-X(15)});at(E.rY,{x:cx,width:X(90)-cx});at(E.tn,{x:(X(15)+cx)/2});at(E.ty,{x:(cx+X(90))/2});E.ln.style.opacity=.15;E.rN.style.opacity=E.rY.style.opacity=.04;
+let q='';for(let a=15;a<=90;a++)q+=(q?'L':'M')+X(a)+' '+Y(sg(.1774*(a-35.43)))+' ';E.sc.setAttribute('d',q);const L=E.sc.getTotalLength();E.sc.style.strokeDasharray=L;E.sc.style.strokeDashoffset=L;E.sc.style.opacity=1;await tw(1600,t=>E.sc.style.strokeDashoffset=L*(1-t))}};
+const cs=[...document.querySelectorAll('#sa .rv')];let done=0,last=-1,Q=Promise.resolve();
+const upd=()=>{const k=cs.filter(q=>q.classList.contains('show')).length;if(k===last)return;last=k;cs.forEach((q,i)=>q.classList.toggle('on',i==k-1));while(done<k){done++;const j=done;Q=Q.then(()=>stage(j))}};
+cs.forEach(q=>new MutationObserver(upd).observe(q,{attributes:true,attributeFilter:['class']}))},
+b(){const X=z=>60+(z+6)*58.3,Y=p=>380-p*340;let p='';for(let z=-6;z<=6.01;z+=.2)p+=(p?'L':'M')+X(z)+' '+Y(sg(z))+' ';
+$('c3').innerHTML=`<svg viewBox="0 0 800 440" style="width:100%">${ax(60,20,770,380)}<line x1="60" x2="770" y1="${Y(.5)}" y2="${Y(.5)}" stroke="var(--bd)" stroke-dasharray="6 6"/><line x1="${X(0)}" x2="${X(0)}" y1="20" y2="380" stroke="var(--bd)" stroke-dasharray="6 6"/>${T(52,Y(1)+5,'1',0,16,'end')}${T(52,Y(.5)+5,'0.5',0,16,'end')}${T(52,Y(0)+5,'0',0,16,'end')}${[-6,-3,0,3,6].map(v=>T(X(v),404,v)).join('')}<path d="${p}" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round"/><line id="gv" stroke="var(--gr)" stroke-width="3.5"/><line id="gh" stroke="var(--gr)" stroke-width="3.5"/><circle id="gd" r="12" fill="var(--gr)" stroke="var(--bg)" stroke-width="4"/>${T(420,436,'score z')}</svg>`;
+const s=$('zs'),u=()=>{const z=+s.value,p=sg(z);$('zv').textContent=f(z,1);$('gd').setAttribute('cx',X(z));$('gd').setAttribute('cy',Y(p));[['gv',X(z),380,X(z),Y(p)],['gh',60,Y(p),X(z),Y(p)]].forEach(a=>{const e=$(a[0]);e.setAttribute('x1',a[1]);e.setAttribute('y1',a[2]);e.setAttribute('x2',a[3]);e.setAttribute('y2',a[4])});$('zr').innerHTML=`e<sup>−z</sup> = e<sup>${f(-z,1)}</sup> = <b>${f(Math.exp(-z),3)}</b><br>1 + e<sup>−z</sup> = <b>${f(1+Math.exp(-z),3)}</b><br>σ(z) = 1 ÷ ${f(1+Math.exp(-z),3)} = <b class="hl">${f(p,3)}</b>`};s.oninput=u;u()},
+c(){const X=x=>60+x*87.5,Y=p=>380-p*340;let p='';for(let x=0;x<=8.01;x+=.2)p+=(p?'L':'M')+X(x)+' '+Y(sg(-6+1.5*x))+' ';
+$('c4').innerHTML=`<svg viewBox="0 0 800 440" style="width:100%">${ax(60,20,770,380)}<line x1="60" x2="770" y1="${Y(.5)}" y2="${Y(.5)}" stroke="var(--am)" stroke-width="2.5" stroke-dasharray="8 6"/>${T(766,Y(.5)-8,'threshold 0.5','var(--am)',15,'end')}<line x1="${X(4)}" x2="${X(4)}" y1="20" y2="380" stroke="var(--bd)" stroke-dasharray="6 6"/>${[0,2,4,6,8].map(v=>T(X(v),404,v)).join('')}${T(52,Y(1)+5,'1',0,16,'end')}${T(52,Y(0)+5,'0',0,16,'end')}<path d="${p}" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round"/><circle id="d4" r="13" stroke="var(--bg)" stroke-width="4"/>${T(420,436,'Hours studied')}${T(60,14,'P(pass)','var(--mut)',16,'start')}</svg>`;
+const s=$('hs2'),u=()=>{const x=+s.value,z=-6+1.5*x,q=sg(z),pass=q>=.5;$('hv').textContent=f(x,1);const d=$('d4');d.setAttribute('cx',X(x));d.setAttribute('cy',Y(q));d.setAttribute('fill',pass?'var(--gr)':'var(--rd)');
+$('s1').innerHTML=`z = 1.5 × ${f(x,1)} − 6 = <b>${f(z)}</b>`;$('s2').innerHTML=`σ(${f(z)}) = <b>${f(q,3)}</b>`;$('s3').innerHTML=`${f(q,3)} ${pass?'≥':'&lt;'} 0.5 → <b class="${pass?'yes':'no'}">${pass?'Pass':'Fail'}</b>`};s.oninput=u;u()},
+l(){const D=[[.5,0],[1,0],[1.5,0],[2.5,0],[3,0],[4.5,0],[3.5,1],[5.5,1],[6,1],[6.5,1],[7,1],[7.5,1]],X=h=>60+h*87.5,Y=p=>380-p*340,W0=.3,B0=-3;let W1=W0,B1=B0;const FR=[[W0,B0]];{let w=W0,b=B0,nx=1;for(let i=1;i<=1500;i++){let gw=0,gb=0;D.forEach(d=>{const q=sg(w*d[0]+b)-d[1];gw+=q*d[0]/D.length;gb+=q/D.length});w-=.5*gw;b-=.5*gb;if(i>=nx){FR.push([w,b]);nx=Math.ceil(nx*1.12)+1}}W1=w;B1=b}
+const err=(w,b)=>D.reduce((s,d)=>{const q=sg(w*d[0]+b);return s-(d[1]?Math.log(q):Math.log(1-q))},0)/D.length,e0=err(W0,B0),tk='style="opacity:0;transition:opacity .6s"';
+let h=`<svg viewBox="0 0 800 440" style="width:100%">${ax(60,20,770,380)}<rect id="lb" x="${X(3.3)}" y="24" width="${X(4.7)-X(3.3)}" height="356" rx="12" fill="var(--am)" ${tk} />${T(52,Y(1)+5,'1 Pass','var(--gr)',15,'end')}${T(52,Y(0)+5,'0 Fail','var(--rd)',15,'end')}${[0,2,4,6,8].map(v=>T(X(v),404,v)).join('')}${T(420,436,'Hours studied')}
+<g id="le" ${tk}>${D.map((d,i)=>`<line id="el${i}" x1="${X(d[0])}" x2="${X(d[0])}" stroke="var(--am)" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/>`).join('')}</g>
+<path id="lc" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round" ${tk}/>
+<circle id="lmid" cx="${X(4.1)}" cy="${Y(.5)}" r="11" fill="var(--am)" stroke="var(--bg)" stroke-width="4" ${tk}/><text id="lmt" x="${X(4.1)+18}" y="${Y(.5)-14}" fill="var(--am)" font-size="18" font-weight="700" ${tk}>≈ 0.5</text><text id="lov" x="${(X(3.3)+X(4.7))/2}" y="16" fill="var(--am)" font-size="16" font-weight="700" text-anchor="middle" ${tk}>0s and 1s overlap</text><text id="lnd" x="${X(8)}" y="${Y(.2)}" fill="var(--ac)" font-size="18" font-weight="700" text-anchor="end" ${tk}>nudging…</text>
+${D.map(d=>`<circle cx="${X(d[0])}" cy="${Y(d[1])}" r="10" fill="${d[1]?'var(--gr)':'var(--rd)'}" stroke="var(--bg)" stroke-width="3"/>`).join('')}</svg>`;
+$('cl').innerHTML=h;const g=k=>$(k),LC=g('lc'),draw=(w,b)=>{let p='';for(let x=0;x<=8.01;x+=.1)p+=(p?'L':'M')+X(x)+' '+Y(sg(w*x+b))+' ';LC.setAttribute('d',p);D.forEach((d,i)=>{const l=g('el'+i);l.setAttribute('y1',Y(d[1]));l.setAttribute('y2',Y(sg(w*d[0]+b)))});const e=err(w,b);$('lev').textContent=f(e);$('leb').style.width=Math.max(3,e/e0*100)+'%'};draw(W0,B0);
+const tw=(d,fn)=>new Promise(r=>{const t0=performance.now(),k=q=>{if(!LC.isConnected){r();return}const t=Math.min(1,(q-t0)/d);fn(t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2);t<1?requestAnimationFrame(k):r()};requestAnimationFrame(k)});
+const show=(ids,v)=>ids.forEach(k=>g(k).style.opacity=v);
+const stage=async k=>{if(k==1){show(['lc','le','lm'],1)}
+if(k==2){show(['lnd'],1);await tw(4200,t=>{const q=FR[Math.min(FR.length-1,Math.round(t*(FR.length-1)))];draw(q[0],q[1])});draw(W1,B1);show(['lnd'],0)}
+if(k==3){show(['lb','lmid','lmt','lov'],1);g('lb').style.opacity=.13}};
+const cs=[...document.querySelectorAll('#sl .stp')];let done=0,last=-1,Q=Promise.resolve();
+const upd=()=>{const k=cs.filter(q=>q.classList.contains('show')).length;if(k===last)return;last=k;cs.forEach((q,i)=>q.classList.toggle('on',i==k-1));while(done<k){done++;const j=done;Q=Q.then(()=>stage(j))}};
+cs.forEach(q=>new MutationObserver(upd).observe(q,{attributes:true,attributeFilter:['class']}))},
+e(){const C=[[1,.8,'Actually Pass','model says P(pass) = 0.8','right, fairly sure'],[1,.2,'Actually Pass','model says P(pass) = 0.2','wrong'],[0,.2,'Actually Fail','model says P(pass) = 0.2','right, fairly sure'],[0,.8,'Actually Fail','model says P(pass) = 0.8','wrong']];
+const ln=Math.log,n3=v=>(v<0?'−':'')+Math.abs(v).toFixed(3),LS=c=>-(c[0]*ln(c[1])+(1-c[0])*ln(1-c[1]));
+const show=k=>{const[y,p]=C[k],a=ln(p),b=ln(1-p),L=LS(C[k]);$('t1').className='tm';$('t2').className='tm';
+const st=[`<b>Plug in</b> y = ${y} (${y?'Pass':'Fail'}) and p = ${p}:<br>Loss = −[ ${y}·ln(${p}) + (1 − ${y})·ln(1 − ${p}) ]`,`<b>Work out the logs:</b><br>= −[ ${y}·(${n3(a)}) + ${1-y}·(${n3(b)}) ]`,`<b>Multiply:</b><br>= −[ ${n3(y*a)} + ${n3((1-y)*b)} ] = <b class="${L<.5?'yes':'no'}" style="font-size:1.5rem">${f(L)}</b>`,`<span style="color:var(--mut)">Only the ${y?'first':'second'} term survives, so loss = −ln(${y?p:f(1-p,1)}). ${L<.5?'Small loss: good.':'Big loss: bad.'}</span>`];
+$('wk').innerHTML=st.map(t=>`<div class="rv" style="font-size:1.3rem;line-height:1.55;margin:0 0 .55rem">${t}</div>`).join('');
+const first=$('wk').children[0];new MutationObserver(()=>{const on=first.classList.contains('show');$('t1').className='tm '+(on?(y?'on':'off'):'');$('t2').className='tm '+(on?(y?'off':'on'):'')}).observe(first,{attributes:true,attributeFilter:['class']});
+$('cs').innerHTML=C.map((c,i)=>{const l=LS(c);return`<div class="cc${i==k?' on':''}" data-i="${i}"><b>${c[2]}</b>, ${c[3]}<div class="sm2">${c[4]} · loss <b class="${l<.5?'yes':'no'}">${f(l)}</b></div><div style="height:.6rem;background:var(--bd);border-radius:.3rem;overflow:hidden"><i style="display:block;height:100%;width:${l/1.7*100}%;background:${l<.5?'var(--gr)':'var(--rd)'}"></i></div></div>`}).join('');
+$('cs').querySelectorAll('.cc').forEach(e=>e.onclick=()=>show(+e.dataset.i))};
+show(0)},
+g(){const m=calc(.5);$('gs').innerHTML=m.h;['tp','fn','fp','tn'].forEach(k=>$('g'+k).textContent=m[k])},
+h(){const m=calc(.5);$('hx').innerHTML=mxH(m);$('hm').innerHTML=scores(m).map(x=>cardH(x,1)).join('');
+const cards=[...$('hm').children],U=[['tp','tn'],['tp','fp'],['tp','fn'],['tp','fp','fn']],T=['Accuracy counts every correct box: TP + TN.','Precision looks only at the “Model said Pass” column: how many of those were real passes?','Recall looks only at the “Really passed” row: how many real passes did the model catch?','F1 mixes precision (the Pass column) and recall (the passed row).'];
+const upd=()=>{const k=cards.filter(c=>c.classList.contains('show')).length;$('hx').querySelectorAll('td').forEach(td=>{const c=td.className.split(' ')[0],on=k>0&&U[k-1].includes(c);td.classList.toggle('hi',on);td.classList.toggle('lo',k>0&&!on)});$('hc').textContent=k?T[k-1]:'Click to reveal each score.'};
+cards.forEach(c=>new MutationObserver(upd).observe(c,{attributes:true,attributeFilter:['class']}));upd()},
+f(){const s=$('ts'),u=()=>{const t=+s.value;$('tv').textContent=f(t);const m=calc(t);$('st').innerHTML=m.h;$('mx').innerHTML=mxH(m);$('mt').innerHTML=scores(m).map(x=>cardH(x,0)).join('')};s.oninput=u;u()}};
+function go(n){tm.forEach(clearInterval);tm=[];cur=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k==cur));S[cur].scrollTop=0;S[cur].querySelectorAll('.rv').forEach(e=>e.classList.remove('show'));
+document.querySelector('#bar i').style.width=(cur+1)/S.length*100+'%';$('cnt').textContent=(cur+1)+' / '+S.length;const k=S[cur].dataset.k;if(init[k])init[k]()}
+function next(){const h=S[cur].querySelector('.rv:not(.show)');h?h.classList.add('show'):go(cur+1)}
+S.forEach(s=>s.onclick=next);$('nx').onclick=next;$('pv2').onclick=()=>go(cur-1);
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(['ArrowRight','PageDown','Enter',' '].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
+const th=$('th'),root=document.documentElement;
+const setT=t=>{root.dataset.theme=t;th.textContent=t=='dark'?'☀️':'🌙';try{localStorage.setItem('theme',t)}catch(e){}};
+const flip=()=>setT(root.dataset.theme=='dark'?'light':'dark');
+let t0=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{t0=localStorage.getItem('theme')||t0}catch(e){}
+setT(t0);th.onclick=e=>{e.stopPropagation();flip()};addEventListener('keydown',e=>{if(e.key=='t'||e.key=='T')flip()});
+const fs=$('fs'),de=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsFlip=()=>{try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(de.requestFullscreen||de.webkitRequestFullscreen).call(de)}catch(e){}};
+if(!(de.requestFullscreen||de.webkitRequestFullscreen))fs.style.display='none';
+fs.onclick=e=>{e.stopPropagation();fsFlip()};addEventListener('keydown',e=>{if(e.key=='f'||e.key=='F')fsFlip()});
+const fit=()=>{const k=Math.max(.7,Math.min(innerWidth/1280,innerHeight/860,1.8));document.documentElement.style.fontSize=16*k+'px'};fit();addEventListener('resize',fit);
+go(0);
+</script></body></html>
